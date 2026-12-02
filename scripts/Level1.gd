@@ -47,10 +47,23 @@ func _spawn_player() -> void:
 	add_child(player)
 
 	camera = Camera2D.new()
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = level_size.x
-	camera.limit_bottom = level_size.y
+	var ground: TileMapLayer = $Ground 
+	if ground:
+		var rect = ground.get_used_rect()
+		var tile_size = ground.tile_set.tile_size
+		
+		# Calculamos los límites reales en píxeles
+		camera.limit_left = int(rect.position.x * tile_size.x)
+		camera.limit_right = int((rect.position.x + rect.size.x) * tile_size.x)
+		camera.limit_top = int(rect.position.y * tile_size.y)
+		camera.limit_bottom = int((rect.position.y + rect.size.y) * tile_size.y)
+	else:
+		# Si no encuentra el suelo, usa el valor por defecto
+		camera.limit_left = 0
+		camera.limit_top = 0
+		camera.limit_right = level_size.x
+		camera.limit_bottom = level_size.y
+		
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 6.0
 	camera.position.y = -32
